@@ -8,7 +8,7 @@
 - 首页精选大卡片、快捷剧种、多个剧种内容板块及返回顶部
 - 搜索/剧种筛选、我的页面、本地历史记录及收藏状态
 - 专辑详情、剧集列表、真实图片和真实接口数据
-- Media3/ExoPlayer HLS 全屏播放
+- ExoPlayer HLS 全屏播放（兼容 Android 4.2 / API 17）
 - 播放中按确定键打开两级侧栏：左侧剧种，右侧剧目
 - 上/下/左/右、确定、返回完整遥控器交互
 - 请求缓存和断网时最近成功数据回退
@@ -29,7 +29,7 @@ $env:JAVA_HOME = 'D:\Android\Android Studio\jbr'
 生成的 Gradle 原始包位于 `app/build/outputs/apk/release/app-release.apk`。正式交付包会复制到：
 
 ```text
-release/liyuanhang-release-1.0.2.apk
+release/liyuanhang-release-1.0.3.apk
 ```
 
 当前工作区的正式签名材料位于被 Git 忽略的 `.signing` 目录。后续版本必须备份并继续使用同一个 JKS，否则电视无法覆盖安装升级包。干净克隆在没有该目录时会回退到调试签名，仅用于开发测试。
@@ -37,10 +37,10 @@ release/liyuanhang-release-1.0.2.apk
 ## 安装
 
 ```powershell
-adb install -r .\release\liyuanhang-release-1.0.2.apk
+adb install -r .\release\liyuanhang-release-1.0.3.apk
 ```
 
-应用同时声明普通 Launcher 和 Leanback Launcher，可安装到 Android 6.0（API 23）及以上电视/机顶盒。触摸屏不是必需硬件。
+应用同时声明普通 Launcher 和 Leanback Launcher，可安装到 Android 4.2（API 17）及以上电视/机顶盒。触摸屏不是必需硬件。旧系统使用 Holo 主题，新系统使用 Material 主题；播放器采用最低支持 API 16 的 ExoPlayer 2.19.1。
 
 ## 遥控器测试
 

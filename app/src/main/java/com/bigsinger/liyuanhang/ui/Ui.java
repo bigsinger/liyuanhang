@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -26,19 +27,23 @@ public final class Ui {
         return Math.max(1, Math.round(value * (screenWidth / 1920f)));
     }
 
-    public static TextView text(Context context, String value, int sp) {
+    public static TextView text(Context context, String value, int artboardTextSize) {
         TextView view = new TextView(context);
         view.setText(value);
         view.setTextColor(Color.WHITE);
-        view.setTextSize(sp);
+        // Layout dimensions are scaled from a 1920px artboard. Scaling text with
+        // system SP would mix two coordinate systems and clips glyphs on TVs whose
+        // logical density differs from their panel resolution.
+        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, dp(context, artboardTextSize));
+        view.setIncludeFontPadding(true);
         view.setGravity(Gravity.CENTER_VERTICAL);
         view.setSingleLine(true);
         view.setEllipsize(android.text.TextUtils.TruncateAt.END);
         return view;
     }
 
-    public static TextView button(Context context, String value, int sp) {
-        TextView view = text(context, value, sp);
+    public static TextView button(Context context, String value, int artboardTextSize) {
+        TextView view = text(context, value, artboardTextSize);
         view.setGravity(Gravity.CENTER);
         view.setFocusable(true);
         view.setClickable(true);
@@ -59,15 +64,15 @@ public final class Ui {
         content.addView(image, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, imageHeight)));
         TextView name = text(context, album.name, 20);
         name.setPadding(dp(context, 10), dp(context, 6), dp(context, 10), 0);
-        content.addView(name, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 38)));
+        content.addView(name, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 40)));
         String meta = sectName(album.sect) + (album.total > 1 ? "  ·  全" + album.total + "集" : "");
         TextView info = text(context, meta, 14);
         info.setTextColor(Color.rgb(186, 201, 224));
         info.setPadding(dp(context, 10), 0, dp(context, 10), dp(context, 6));
-        content.addView(info, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 28)));
+        content.addView(info, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 30)));
         card.addView(content, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         ImageLoader.get().load(portrait ? album.portraitImage : album.image, image);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(context, width), dp(context, imageHeight + 66));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(context, width), dp(context, imageHeight + 70));
         params.setMargins(dp(context, 10), dp(context, 10), dp(context, 10), dp(context, 14));
         card.setLayoutParams(params);
         return card;

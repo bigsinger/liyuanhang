@@ -29,7 +29,10 @@ public final class SearchActivity extends BaseTvActivity {
     };
     private final List<List<View>> rows = new ArrayList<>();
     private LinearLayout page;
+    private LinearLayout results;
     private TextView resultTitle;
+    private int fixedRowCount;
+    private int searchRequestId;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -43,8 +46,13 @@ public final class SearchActivity extends BaseTvActivity {
         bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         root.addView(bg, new FrameLayout.LayoutParams(-1, -1));
         ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setFocusable(false);
+        scroll.setClipToPadding(false);
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
+        page.setClipChildren(false);
+        page.setClipToPadding(false);
         page.setPadding(Ui.dp(this, 60), Ui.dp(this, 30), Ui.dp(this, 60), Ui.dp(this, 70));
         scroll.addView(page);
         root.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
@@ -72,13 +80,23 @@ public final class SearchActivity extends BaseTvActivity {
         }
         resultTitle = Ui.sectionTitle(this, "请选择一个剧种");
         page.addView(resultTitle);
+        results = new LinearLayout(this);
+        results.setOrientation(LinearLayout.VERTICAL);
+        results.setClipChildren(false);
+        results.setClipToPadding(false);
+        page.addView(results);
+        fixedRowCount = rows.size();
         rebuild();
     }
 
     private void search(String code, String title) {
+        final int requestId = ++searchRequestId;
+        results.removeAllViews();
+        while (rows.size() > fixedRowCount) rows.remove(rows.size() - 1);
         resultTitle.setText("▶  正在搜索" + title + "…");
         Repository.get(this).albums(code, 1, 10, new ApiCallback<List<Album>>() {
             @Override public void onSuccess(List<Album> albums) {
+                if (requestId != searchRequestId) return;
                 resultTitle.setText("▶  " + title + " · 搜索结果");
                 for (int start = 0; start < albums.size(); start += 5) {
                     LinearLayout row = new LinearLayout(SearchActivity.this);
@@ -94,12 +112,14 @@ public final class SearchActivity extends BaseTvActivity {
                         row.addView(card);
                         focus.add(card);
                     }
-                    page.addView(row);
+                    results.addView(row);
                     rows.add(focus);
                 }
                 rebuild();
             }
-            @Override public void onError(String message) { resultTitle.setText("搜索失败：" + message); }
+            @Override public void onError(String message) {
+                if (requestId == searchRequestId) resultTitle.setText("搜索失败：" + message);
+            }
         });
     }
 
@@ -107,6 +127,6 @@ public final class SearchActivity extends BaseTvActivity {
         View focused = getCurrentFocus();
         navigator.clear();
         for (List<View> row : rows) navigator.addRow(row);
-        if (focused == null) page.post(navigator::focusFirst);
+        if (focused == null || focused.getWindowToken() == null) page.post(navigator::focusFirst);
     }
 }

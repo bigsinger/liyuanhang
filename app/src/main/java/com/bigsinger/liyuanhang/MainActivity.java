@@ -35,12 +35,13 @@ public final class MainActivity extends BaseTvActivity {
     private TextView loading;
     private TextView vipButton;
     private final List<TextView> tabs = new ArrayList<>();
+    private View focusAfterRebuild;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         repository = Repository.get(this);
         buildShell();
-        showFeatured();
+        showFeatured(2, false);
         repository.refreshAuthorization(new ApiCallback<Boolean>() {
             @Override public void onSuccess(Boolean value) { updateVipButton(); }
             @Override public void onError(String message) { updateVipButton(); }
@@ -57,15 +58,19 @@ public final class MainActivity extends BaseTvActivity {
         scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setSmoothScrollingEnabled(true);
+        scroll.setFocusable(false);
+        scroll.setClipToPadding(false);
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
+        page.setClipChildren(false);
+        page.setClipToPadding(false);
         page.setPadding(Ui.dp(this, 48), Ui.dp(this, 20), Ui.dp(this, 48), Ui.dp(this, 64));
         scroll.addView(page, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(scroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
     }
 
-    private void buildHeaderAndTabs() {
+    private void buildHeaderAndTabs(int activeTab, boolean restoreTabFocus) {
         navigationRows.clear();
         page.removeAllViews();
         LinearLayout header = new LinearLayout(this);
@@ -74,13 +79,13 @@ public final class MainActivity extends BaseTvActivity {
         edit.setOnClickListener(v -> message("剧种栏目已按电视端常用顺序排列"));
         header.addView(edit, new LinearLayout.LayoutParams(Ui.dp(this, 140), Ui.dp(this, 54)));
         TextView user = Ui.button(this, "♙  " + shortUserId(), 18);
-        user.setOnClickListener(v -> showMine());
+        user.setOnClickListener(v -> showMine(1, true));
         LinearLayout.LayoutParams userParams = new LinearLayout.LayoutParams(Ui.dp(this, 460), Ui.dp(this, 54));
         userParams.setMargins(Ui.dp(this, 16), 0, 0, 0);
         header.addView(user, userParams);
         vipButton = Ui.button(this, repository.hasFullPlaybackAccess()
                 ? "Ⅴ 完整播放已启用" : "Ⅴ 限时低价开通会员", 18);
-        vipButton.setTextColor(getColor(R.color.gold));
+        vipButton.setTextColor(getResources().getColor(R.color.gold));
         vipButton.setOnClickListener(v -> message(repository.authorizationLabel()));
         LinearLayout.LayoutParams vipParams = new LinearLayout.LayoutParams(Ui.dp(this, 300), Ui.dp(this, 54));
         vipParams.setMargins(Ui.dp(this, 16), 0, 0, 0);
@@ -111,9 +116,9 @@ public final class MainActivity extends BaseTvActivity {
             tab.setOnClickListener(v -> {
                 selectTab(index);
                 if ("search".equals(code)) startActivity(new Intent(this, SearchActivity.class));
-                else if ("mine".equals(code)) showMine();
-                else if ("featured".equals(code)) showFeatured();
-                else showCategory(code, labels[index]);
+                else if ("mine".equals(code)) showMine(index, true);
+                else if ("featured".equals(code)) showFeatured(index, true);
+                else showCategory(code, labels[index], index, true);
             });
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, Ui.dp(this, 62), 1);
             params.setMargins(Ui.dp(this, 3), Ui.dp(this, 6), Ui.dp(this, 3), Ui.dp(this, 6));
@@ -122,12 +127,14 @@ public final class MainActivity extends BaseTvActivity {
         }
         page.addView(tabRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 76)));
         navigationRows.add(new ArrayList<>(tabs));
-        selectTab(2);
+        selectTab(activeTab);
+        if (restoreTabFocus && activeTab >= 0 && activeTab < tabs.size()) {
+            focusAfterRebuild = tabs.get(activeTab);
+        }
     }
 
-    private void showFeatured() {
-        buildHeaderAndTabs();
-        selectTab(2);
+    private void showFeatured(int activeTab, boolean restoreTabFocus) {
+        buildHeaderAndTabs(activeTab, restoreTabFocus);
         loading = Ui.text(this, "正在读取梨园行内容…", 24);
         loading.setGravity(Gravity.CENTER);
         page.addView(loading, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 120)));
@@ -205,7 +212,7 @@ public final class MainActivity extends BaseTvActivity {
             item.setBackground(Ui.colorCard(colors[i]));
             final String code = SECTIONS[i][0];
             final String title = SECTIONS[i][1];
-            item.setOnClickListener(v -> showCategory(code, title));
+            item.setOnClickListener(v -> showCategory(code, title, tabIndexForCode(code), true));
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, Ui.dp(this, 108), 1);
             params.setMargins(Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10));
             row.addView(item, params);
@@ -248,9 +255,8 @@ public final class MainActivity extends BaseTvActivity {
         rebuildNavigation();
     }
 
-    private void showCategory(String code, String title) {
-        buildHeaderAndTabs();
-        selectCodeTab(code);
+    private void showCategory(String code, String title, int activeTab, boolean restoreTabFocus) {
+        buildHeaderAndTabs(activeTab, restoreTabFocus);
         page.addView(Ui.sectionTitle(this, title + " · 全部剧目"));
         TextView wait = Ui.text(this, "正在加载…", 23);
         wait.setGravity(Gravity.CENTER);
@@ -279,9 +285,8 @@ public final class MainActivity extends BaseTvActivity {
         rebuildNavigation();
     }
 
-    private void showMine() {
-        buildHeaderAndTabs();
-        selectTab(1);
+    private void showMine(int activeTab, boolean restoreTabFocus) {
+        buildHeaderAndTabs(activeTab, restoreTabFocus);
         page.addView(Ui.sectionTitle(this, "我的梨园行"));
         LinearLayout row = new LinearLayout(this);
         List<View> focus = new ArrayList<>();
@@ -327,16 +332,26 @@ public final class MainActivity extends BaseTvActivity {
         for (int i = 0; i < tabs.size(); i++) tabs.get(i).setSelected(i == index);
     }
 
-    private void selectCodeTab(String code) {
+    private int tabIndexForCode(String code) {
         String[] codes = {"search", "mine", "featured", "featured", "featured", "yuju", "zaobang", "hmx", "yueju", "jingju"};
-        for (int i = 0; i < codes.length; i++) if (code.equals(codes[i])) { selectTab(i); return; }
+        for (int i = 0; i < codes.length; i++) if (code.equals(codes[i])) return i;
+        return 2;
     }
 
     private void rebuildNavigation() {
         View focused = getCurrentFocus();
         navigator.clear();
         for (List<View> row : navigationRows) navigator.addRow(row);
-        if (focused == null) page.post(navigator::focusFirst);
+        final View requested = focusAfterRebuild;
+        focusAfterRebuild = null;
+        if (requested != null) {
+            page.post(() -> {
+                requested.requestFocus();
+                scroll.smoothScrollTo(0, 0);
+            });
+        } else if (focused == null || focused.getWindowToken() == null) {
+            page.post(navigator::focusFirst);
+        }
     }
 
     private String shortUserId() {

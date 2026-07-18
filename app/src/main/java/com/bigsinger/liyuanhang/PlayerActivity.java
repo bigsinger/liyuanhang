@@ -15,11 +15,11 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import androidx.media3.common.MediaItem;
-import androidx.media3.common.PlaybackException;
-import androidx.media3.common.Player;
-import androidx.media3.exoplayer.ExoPlayer;
-import androidx.media3.ui.PlayerView;
+import com.google.android.exoplayer2.MediaItem;
+import com.google.android.exoplayer2.PlaybackException;
+import com.google.android.exoplayer2.Player;
+import com.google.android.exoplayer2.ExoPlayer;
+import com.google.android.exoplayer2.ui.PlayerView;
 
 import com.bigsinger.liyuanhang.data.ApiCallback;
 import com.bigsinger.liyuanhang.data.Repository;
@@ -54,6 +54,7 @@ public final class PlayerActivity extends BaseTvActivity {
     private int column;
     private int leftIndex;
     private int rightIndex;
+    private int activeLeftIndex = -1;
     private boolean menuVisible;
     private final Handler previewHandler = new Handler(Looper.getMainLooper());
     private final Runnable previewGuard = new Runnable() {
@@ -143,6 +144,8 @@ public final class PlayerActivity extends BaseTvActivity {
         sidePanel.setPadding(0, Ui.dp(this, 22), 0, Ui.dp(this, 22));
 
         ScrollView leftScroll = new ScrollView(this);
+        leftScroll.setFocusable(false);
+        leftScroll.setClipToPadding(false);
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
         TextView leftTitle = Ui.text(this, "◷  历史与剧种", 25);
@@ -159,6 +162,8 @@ public final class PlayerActivity extends BaseTvActivity {
         sidePanel.addView(leftScroll, new LinearLayout.LayoutParams(Ui.dp(this, 340), -1));
 
         ScrollView rightScroll = new ScrollView(this);
+        rightScroll.setFocusable(false);
+        rightScroll.setClipToPadding(false);
         rightList = new LinearLayout(this);
         rightList.setOrientation(LinearLayout.VERTICAL);
         TextView rightTitle = Ui.text(this, album.name, 25);
@@ -221,6 +226,8 @@ public final class PlayerActivity extends BaseTvActivity {
 
     private void chooseLeft(int index) {
         leftIndex = index;
+        activeLeftIndex = index;
+        updateLeftSelection();
         String code = MENU[index][0];
         if ("history".equals(code)) {
             Album history = repository.lastPlayed();
@@ -314,6 +321,12 @@ public final class PlayerActivity extends BaseTvActivity {
         } else {
             column = 0;
             leftViews.get(leftIndex).requestFocus();
+        }
+    }
+
+    private void updateLeftSelection() {
+        for (int i = 0; i < leftViews.size(); i++) {
+            leftViews.get(i).setSelected(i == activeLeftIndex);
         }
     }
 

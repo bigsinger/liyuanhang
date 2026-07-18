@@ -63,8 +63,12 @@ public final class DetailActivity extends BaseTvActivity {
         root.addView(background, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+        scroll.setFocusable(false);
+        scroll.setClipToPadding(false);
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
+        page.setClipChildren(false);
+        page.setClipToPadding(false);
         page.setPadding(Ui.dp(this, 54), Ui.dp(this, 24), Ui.dp(this, 54), Ui.dp(this, 70));
         scroll.addView(page);
         root.addView(scroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -105,7 +109,7 @@ public final class DetailActivity extends BaseTvActivity {
         info.addView(name, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 112)));
         TextView meta = Ui.text(this, Ui.sectName(album.sect) + "  ·  " + album.artists +
                 (album.score > 0 ? "  ·  " + album.score + "分" : ""), 21);
-        meta.setTextColor(getColor(R.color.muted));
+        meta.setTextColor(getResources().getColor(R.color.muted));
         info.addView(meta, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 56)));
         TextView description = Ui.text(this, album.description.isEmpty() ? "经典戏曲节目" : album.description, 20);
         description.setSingleLine(false);
@@ -181,6 +185,6 @@ public final class DetailActivity extends BaseTvActivity {
         View focused = getCurrentFocus();
         navigator.clear();
         for (List<View> row : rows) navigator.addRow(row);
-        if (focused == null) page.post(navigator::focusFirst);
+        if (focused == null || focused.getWindowToken() == null) page.post(navigator::focusFirst);
     }
 }

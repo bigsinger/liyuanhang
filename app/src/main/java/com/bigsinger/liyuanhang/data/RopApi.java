@@ -15,13 +15,14 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
+import java.nio.charset.Charset;
 import java.security.MessageDigest;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** Small dependency-free client for the data contract used by the supplied app. */
 public final class RopApi {
+    private static final Charset UTF_8 = Charset.forName("UTF-8");
     public static final String API_ROOT = "https://fly.daoran.tv/API_ROP/";
     public static final String AUTH_ROOT = "https://fly.daoran.tv/API_UBP/";
     public static final String PHOTO_ROOT = "https://ottphoto.daoran.tv/HD/";
@@ -72,7 +73,7 @@ public final class RopApi {
         connection.setRequestProperty("Content-Type", "application/json;charset=utf-8");
         connection.setRequestProperty("md5", API_HEADER);
         connection.setRequestProperty("User-Agent", "Dalvik/2.1.0 (Linux; Android TV) LiYuanHang/1.0");
-        byte[] body = request.toString().getBytes(StandardCharsets.UTF_8);
+        byte[] body = request.toString().getBytes(UTF_8);
         connection.setFixedLengthStreamingMode(body.length);
         try (OutputStream output = connection.getOutputStream()) {
             output.write(body);
@@ -89,7 +90,7 @@ public final class RopApi {
     private String readAll(InputStream input) throws Exception {
         if (input == null) return "";
         StringBuilder result = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(input, UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) result.append(line);
         }
@@ -98,7 +99,7 @@ public final class RopApi {
 
     private void writeCache(String key, String text) {
         try (FileOutputStream output = new FileOutputStream(new File(cacheDir, key))) {
-            output.write(text.getBytes(StandardCharsets.UTF_8));
+            output.write(text.getBytes(UTF_8));
         } catch (Exception ignored) {
         }
     }
@@ -115,7 +116,7 @@ public final class RopApi {
 
     private String cacheKey(String value) {
         try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(UTF_8));
             StringBuilder result = new StringBuilder();
             for (byte b : digest) result.append(String.format("%02x", b));
             return result + ".json";

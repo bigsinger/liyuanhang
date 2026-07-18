@@ -26,7 +26,7 @@ public class FocusFrame extends FrameLayout {
         paint.setStrokeWidth(Ui.dp(context, 5));
         paint.setColor(Color.WHITE);
         setOnFocusChangeListener((view, focused) -> {
-            float scale = focused ? 1.055f : 1f;
+            float scale = focused ? 1.04f : 1f;
             animate().scaleX(scale).scaleY(scale).setDuration(110).start();
             if (focused) playSoundEffect(SoundEffectConstants.NAVIGATION_DOWN);
             invalidate();
