@@ -30,6 +30,8 @@
 
 ## 证据文件
 
+> 以下截图路径是对应发布提交中的历史证据。后续仓库清理提交 `5d7297f` 已从当前 HEAD 删除这些大体积图片；测试结论和文件名保留在本报告中，需要时可从 Git 历史恢复。当前界面总览图为仓库根目录 `screenshot/1.png`。
+
 - `test-evidence-release/01-home.png`：release 包首页布局与焦点
 - `test-evidence-release/02-detail.png`：遥控器进入的详情页
 - `test-evidence-release/03-player.png`：release 包真实 HLS 解码出帧
@@ -42,4 +44,4 @@
 - `test-evidence-v103/07-category-focus.png`：分类刷新后“豫剧”仍保持选中及焦点
 - `test-evidence-v103/02-detail.png` 至 `05-player-level2.png`：1.0.3 详情、播放、两级菜单回归
 
-自动化脚本为 `tools/remote-smoke-test.ps1`。脚本末尾检查应用进程崩溃日志；本次走查未发现 `FATAL EXCEPTION`。
+半自动路径与截图脚本为 `tools/remote-smoke-test.ps1`。脚本末尾检查应用进程崩溃日志，但不逐步断言焦点、菜单或视频画面；本报告中的功能结果同时来自截图和人工走查。本次未发现 `FATAL EXCEPTION`。

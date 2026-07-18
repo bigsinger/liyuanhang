@@ -1,6 +1,6 @@
 # Android 4.2 兼容说明
 
-梨园行 TV 1.0.3 的最低系统版本为 Android 4.2（API 17）。
+梨园行 TV 1.0.3 在 Manifest、依赖和代码层声明的最低系统版本为 Android 4.2（API 17）。当前完整运行回归只在 API 28 完成，API 17 真机安装、TLS、HLS/MediaCodec 和遥控器矩阵仍待验收。
 
 ## 已完成的兼容调整
 
@@ -16,5 +16,5 @@
 
 - `test`、`lint`、`assembleRelease` 均通过，Lint 没有 `NewApi` 问题。
 - release APK 为 `versionCode=4`、`versionName=1.0.3`、`minSdk=17`、`targetSdk=34`。
-- APK 同时具有 v1/v2 签名；签名证书与 1.0.2 一致，可覆盖升级。
+- APK 同时具有 v1/v2 签名；生产证书 SHA-256 为 `5b053634fb5e5bd44456f0eb85625c8b9e91c667c7d6289d40c75fc89a1bc0d9`，与 1.0.2 一致，可覆盖升级。
 - 当前本机只有 API 28 运行设备，因此完整遥控器与播放回归在 API 28 模拟器完成；API 17 由构建清单、依赖最低版本和静态 API 检查验证。
