@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -25,6 +26,7 @@ import com.bigsinger.liyuanhang.data.Repository;
 import com.bigsinger.liyuanhang.model.Album;
 import com.bigsinger.liyuanhang.model.AlbumDetail;
 import com.bigsinger.liyuanhang.model.Episode;
+import com.bigsinger.liyuanhang.model.PlaybackAccess;
 import com.bigsinger.liyuanhang.ui.ImageLoader;
 import com.bigsinger.liyuanhang.ui.Ui;
 
@@ -56,9 +58,13 @@ public final class PlayerActivity extends BaseTvActivity {
     private final Handler previewHandler = new Handler(Looper.getMainLooper());
     private final Runnable previewGuard = new Runnable() {
         @Override public void run() {
-            if (player != null && album != null && album.needBuy == 1 && player.getCurrentPosition() >= 180_000) {
+            if (player != null && !PlaybackAccess.hasFullAccess(album, episode,
+                    repository.isMemberAuthorized())
+                    && player.getCurrentPosition() >= PlaybackAccess.PREVIEW_LIMIT_MS) {
+                Log.i("PlaybackAccess", "preview stopped at " + player.getCurrentPosition()
+                        + "ms for " + episode.code);
                 player.pause();
-                statusMessage("会员剧目试看已结束，请返回选择免费内容");
+                statusMessage("试看已结束：当前设备未获得该会员剧目的服务端授权");
                 return;
             }
             previewHandler.postDelayed(this, 1000);
@@ -72,6 +78,10 @@ public final class PlayerActivity extends BaseTvActivity {
         episode = (Episode) getIntent().getSerializableExtra("episode");
         if (album == null || episode == null) { finish(); return; }
         buildPlayer();
+        repository.refreshAuthorization(new ApiCallback<Boolean>() {
+            @Override public void onSuccess(Boolean value) { }
+            @Override public void onError(String message) { }
+        });
         populateCurrentAlbum();
         play(episode);
     }
@@ -124,7 +134,6 @@ public final class PlayerActivity extends BaseTvActivity {
                 statusMessage("视频播放失败：" + error.getErrorCodeName());
             }
         });
-        previewHandler.post(previewGuard);
     }
 
     private void buildSidePanel(FrameLayout root) {
@@ -189,12 +198,21 @@ public final class PlayerActivity extends BaseTvActivity {
         episode = target;
         title.setText(target.name);
         statusMessage("正在获取播放地址…");
+        previewHandler.removeCallbacks(previewGuard);
+        player.stop();
+        player.clearMediaItems();
         repository.rememberPlayed(album, target);
         repository.playUrl(target.code, new ApiCallback<String>() {
             @Override public void onSuccess(String url) {
                 player.setMediaItem(MediaItem.fromUri(url));
                 player.prepare();
                 player.play();
+                boolean fullAccess = PlaybackAccess.hasFullAccess(album, target,
+                        repository.isMemberAuthorized());
+                Log.i("PlaybackAccess", "album=" + album.code + ", needBuy=" + album.needBuy
+                        + ", albumFree=" + album.freeFlag + ", episodeFree=" + target.freeFlag
+                        + ", member=" + repository.isMemberAuthorized() + ", full=" + fullAccess);
+                previewHandler.post(previewGuard);
                 playerView.requestFocus();
             }
             @Override public void onError(String message) { statusMessage("播放地址获取失败：" + message); }
@@ -243,7 +261,8 @@ public final class PlayerActivity extends BaseTvActivity {
         rightList.addView(titleView, new LinearLayout.LayoutParams(-1, Ui.dp(this, 72)));
         for (int i = 0; i < albums.size(); i++) {
             Album item = albums.get(i);
-            String label = (item.needBuy == 0 ? "免费  " : "") + item.name + (item.total > 1 ? "  全" + item.total + "集" : "");
+            String label = PlaybackAccess.menuPrefix(item, repository.isMemberAuthorized())
+                    + item.name + (item.total > 1 ? "  全" + item.total + "集" : "");
             TextView row = menuItem(label);
             final int index = i;
             row.setOnClickListener(v -> chooseRight(index));

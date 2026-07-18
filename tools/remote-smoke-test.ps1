@@ -1,6 +1,6 @@
 param(
     [string]$Adb = "D:\Android\Sdk\platform-tools\adb.exe",
-    [string]$Apk = "$PSScriptRoot\..\app\build\outputs\apk\debug\app-debug.apk",
+    [string]$Apk = "$PSScriptRoot\..\app\build\outputs\apk\release\app-release.apk",
     [string]$EvidenceDir = "$PSScriptRoot\..\docs\test-evidence"
 )
 
@@ -21,29 +21,30 @@ function Shot([string]$Name) {
     & $Adb exec-out screencap -p > (Join-Path $EvidenceDir "$Name.png")
 }
 
-# Main: header -> tabs -> feature matrix -> genre row -> album row -> detail.
+# Main: header -> tabs -> featured hero -> detail.
 Shot "01-home"
-20,22,22,20,22,20,20,20,22,23 | ForEach-Object { Key $_ }
+20,20,23 | ForEach-Object { Key $_ }
 Start-Sleep -Seconds 3
 Shot "02-detail"
 
-# Detail: action row -> episode row -> player.
+# Detail: back button -> play action -> player.
 Key 20
-Key 20
-Key 23 12000
+Key 23 10000
 Shot "03-player"
 
-# Player: OK opens level 1; select 京剧 to open level 2.
+# Player: OK opens level 1.
 Key 23
-Key 20
-Key 20
-Key 23 3000
-Shot "04-player-level2"
+Shot "04-player-level1"
 
-# Select second item, then reopen the menu and verify BACK only closes the panel.
-Key 20
-Key 23 6000
-Shot "05-player-after-switch"
+# Select 黄梅戏 in level 1; its real albums load in level 2.
+1..5 | ForEach-Object { Key 20 }
+Key 23 4000
+Shot "05-player-level2"
+
+# Select a real album, then reopen the menu and verify BACK only closes the panel.
+1..5 | ForEach-Object { Key 20 }
+Key 23 8000
+Shot "06-player-after-switch"
 Key 23
 Key 4
 Key 4

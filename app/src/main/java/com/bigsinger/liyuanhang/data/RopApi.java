@@ -23,6 +23,7 @@ import java.util.concurrent.Executors;
 /** Small dependency-free client for the data contract used by the supplied app. */
 public final class RopApi {
     public static final String API_ROOT = "https://fly.daoran.tv/API_ROP/";
+    public static final String AUTH_ROOT = "https://fly.daoran.tv/API_UBP/";
     public static final String PHOTO_ROOT = "https://ottphoto.daoran.tv/HD/";
     private static final String API_HEADER = "SkvyrWqK9QHTdCT12Rhxunjx+WwMTe9y4KwgeASFDhbYabRSPskR0Q==";
     private final ExecutorService executor = Executors.newFixedThreadPool(4);
@@ -36,10 +37,15 @@ public final class RopApi {
     }
 
     public void post(String endpoint, JSONObject request, boolean allowCache, ApiCallback<JSONObject> callback) {
+        postAt(API_ROOT, endpoint, request, allowCache, callback);
+    }
+
+    public void postAt(String root, String endpoint, JSONObject request, boolean allowCache,
+                       ApiCallback<JSONObject> callback) {
         executor.execute(() -> {
-            String key = cacheKey(endpoint + request.toString());
+            String key = cacheKey(root + endpoint + request.toString());
             try {
-                JSONObject result = execute(endpoint, request);
+                JSONObject result = execute(root, endpoint, request);
                 if (result.optInt("code") != 10000000) {
                     throw new IllegalStateException(result.optString("text", "服务返回异常"));
                 }
@@ -57,8 +63,8 @@ public final class RopApi {
         });
     }
 
-    private JSONObject execute(String endpoint, JSONObject request) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection) new URL(API_ROOT + endpoint).openConnection();
+    private JSONObject execute(String root, String endpoint, JSONObject request) throws Exception {
+        HttpURLConnection connection = (HttpURLConnection) new URL(root + endpoint).openConnection();
         connection.setRequestMethod("POST");
         connection.setConnectTimeout(10000);
         connection.setReadTimeout(20000);

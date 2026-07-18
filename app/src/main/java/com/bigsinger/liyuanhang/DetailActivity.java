@@ -17,6 +17,7 @@ import com.bigsinger.liyuanhang.data.Repository;
 import com.bigsinger.liyuanhang.model.Album;
 import com.bigsinger.liyuanhang.model.AlbumDetail;
 import com.bigsinger.liyuanhang.model.Episode;
+import com.bigsinger.liyuanhang.model.PlaybackAccess;
 import com.bigsinger.liyuanhang.ui.FocusFrame;
 import com.bigsinger.liyuanhang.ui.ImageLoader;
 import com.bigsinger.liyuanhang.ui.Ui;
@@ -30,6 +31,7 @@ public final class DetailActivity extends BaseTvActivity {
     private Album album;
     private LinearLayout page;
     private TextView status;
+    private TextView playButton;
     private final List<List<View>> rows = new ArrayList<>();
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -38,11 +40,16 @@ public final class DetailActivity extends BaseTvActivity {
         album = (Album) getIntent().getSerializableExtra("album");
         if (album == null) { finish(); return; }
         buildPage();
+        repository.refreshAuthorization(new ApiCallback<Boolean>() {
+            @Override public void onSuccess(Boolean value) { updatePlayButton(); }
+            @Override public void onError(String message) { updatePlayButton(); }
+        });
         repository.detail(album.code, new ApiCallback<AlbumDetail>() {
             @Override public void onSuccess(AlbumDetail value) {
                 album = value.album.code.isEmpty() ? album : value.album;
                 status.setText(value.episodes.isEmpty() ? "该专辑暂时没有剧集" : "共 " + value.episodes.size() + " 集 · 请选择播放");
                 addEpisodes(value.episodes);
+                updatePlayButton();
             }
             @Override public void onError(String message) { status.setText("加载剧集失败：" + message); }
         });
@@ -108,16 +115,16 @@ public final class DetailActivity extends BaseTvActivity {
         info.addView(description, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
         LinearLayout actions = new LinearLayout(this);
-        TextView play = Ui.button(this, album.needBuy == 1 ? "▶ 试看3分钟" : "▶ 立即播放", 24);
-        play.setOnClickListener(v -> playFirst());
+        playButton = Ui.button(this, PlaybackAccess.playLabel(album, null, repository.isMemberAuthorized()), 24);
+        playButton.setOnClickListener(v -> playFirst());
         TextView favorite = Ui.button(this, repository.isFavorite(album.code) ? "★ 已收藏" : "☆ 收藏", 24);
         favorite.setOnClickListener(v -> favorite.setText(repository.toggleFavorite(album) ? "★ 已收藏" : "☆ 收藏"));
         LinearLayout.LayoutParams action = new LinearLayout.LayoutParams(Ui.dp(this, 230), Ui.dp(this, 68));
         action.setMargins(0, Ui.dp(this, 14), Ui.dp(this, 20), 0);
-        actions.addView(play, action);
+        actions.addView(playButton, action);
         actions.addView(favorite, action);
         info.addView(actions);
-        rows.add(Arrays.asList(play, favorite));
+        rows.add(Arrays.asList(playButton, favorite));
         intro.addView(info, new LinearLayout.LayoutParams(0, Ui.dp(this, 540), 1));
         page.addView(intro);
 
@@ -155,6 +162,12 @@ public final class DetailActivity extends BaseTvActivity {
     private void playFirst() {
         if (loadedEpisodes.isEmpty()) message("剧集仍在加载，请稍候");
         else openPlayer(loadedEpisodes.get(0));
+    }
+
+    private void updatePlayButton() {
+        if (playButton == null || album == null) return;
+        Episode first = loadedEpisodes.isEmpty() ? null : loadedEpisodes.get(0);
+        playButton.setText(PlaybackAccess.playLabel(album, first, repository.isMemberAuthorized()));
     }
 
     private void openPlayer(Episode episode) {

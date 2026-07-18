@@ -12,9 +12,10 @@ public final class Episode implements Serializable {
     public final String image;
     public final int durationSeconds;
     public final int index;
+    public final int freeFlag;
 
     public Episode(String albumCode, String code, String name, String artists, String image,
-                   int durationSeconds, int index) {
+                   int durationSeconds, int index, int freeFlag) {
         this.albumCode = albumCode;
         this.code = code;
         this.name = name;
@@ -22,6 +23,7 @@ public final class Episode implements Serializable {
         this.image = image;
         this.durationSeconds = durationSeconds;
         this.index = index;
+        this.freeFlag = freeFlag;
     }
 
     public static Episode from(JSONObject json) {
@@ -32,7 +34,8 @@ public final class Episode implements Serializable {
                 json.optString("artistName", ""),
                 json.optString("image", ""),
                 json.optInt("allTime", 0),
-                json.optInt("sort", 0)
+                json.optInt("sort", 0),
+                json.optInt("freeFlag", 0)
         );
     }
 }

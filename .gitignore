@@ -28,4 +28,5 @@ google-services.json
 
 # Intermediate screenshots; final release evidence is kept separately.
 docs/emulator-*.png
+docs/test-evidence/
 release/*.idsig

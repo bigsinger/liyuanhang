@@ -2,6 +2,9 @@ package com.bigsinger.liyuanhang.data;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
+
+import com.bigsinger.liyuanhang.BuildConfig;
 
 import com.bigsinger.liyuanhang.model.Album;
 import com.bigsinger.liyuanhang.model.AlbumDetail;
@@ -23,6 +26,7 @@ public final class Repository {
     private final RopApi api;
     private final SharedPreferences preferences;
     private final String userId;
+    private volatile boolean memberAuthorized;
 
     public static Repository get(Context context) {
         if (instance == null) {
@@ -42,10 +46,55 @@ public final class Repository {
             preferences.edit().putString("anonymous_id", value).apply();
         }
         userId = value;
+        refreshAuthorization(null);
     }
 
     public String userId() {
         return userId;
+    }
+
+    /** Uses the same server-side entitlement endpoint as the supplied APK. */
+    public void refreshAuthorization(ApiCallback<Boolean> callback) {
+        JSONObject body = new JSONObject();
+        put(body, "chanel", "yingyongbao");
+        put(body, "item", ITEM);
+        put(body, "memberId", userId);
+        put(body, "proVersion", BuildConfig.VERSION_NAME);
+        put(body, "stbName", Build.MODEL);
+        put(body, "stbNo", "");
+        put(body, "authFlag", 0);
+        put(body, "cityCode", "0000");
+        put(body, "ip", "");
+        put(body, "macAddr", "");
+        put(body, "platform", 2);
+        put(body, "productCode", new JSONArray());
+        JSONArray projects = new JSONArray();
+        projects.put(PROJECT);
+        put(body, "project", projects);
+        put(body, "province", "100");
+        put(body, "resolution", 2);
+        put(body, "stbType", "ad");
+        put(body, "userId", userId);
+        api.postAt(RopApi.AUTH_ROOT, "user/login/init", body, false, new ApiCallback<JSONObject>() {
+            @Override public void onSuccess(JSONObject value) {
+                JSONObject statusMap = value.optJSONObject("statusMap");
+                JSONObject project = statusMap == null ? null : statusMap.optJSONObject(PROJECT);
+                memberAuthorized = project != null && project.optInt("order", 0) > 0;
+                if (callback != null) callback.onSuccess(memberAuthorized);
+            }
+
+            @Override public void onError(String message) {
+                if (callback != null) callback.onError(message);
+            }
+        });
+    }
+
+    public boolean isMemberAuthorized() {
+        return memberAuthorized;
+    }
+
+    public String authorizationLabel() {
+        return memberAuthorized ? "服务端会员已授权" : "当前设备未订购会员";
     }
 
     public void recommendations(int count, ApiCallback<List<Album>> callback) {
@@ -139,7 +188,7 @@ public final class Repository {
         String code = preferences.getString("last_album_code", "");
         if (code == null || code.isEmpty()) return null;
         return new Album(code, preferences.getString("last_album_name", "历史播放"),
-                preferences.getString("last_album_image", ""), "", "", "", "", 1, 0, 0);
+                preferences.getString("last_album_image", ""), "", "", "", "", 1, 0, 0, 0);
     }
 
     private JSONObject base() {

@@ -12,9 +12,10 @@
 - 播放中按确定键打开两级侧栏：左侧剧种，右侧剧目
 - 上/下/左/右、确定、返回完整遥控器交互
 - 请求缓存和断网时最近成功数据回退
-- 会员剧目保持原应用的 3 分钟试看限制，不绕过服务访问规则
+- 按原应用的 `needBuy`、专辑/剧集 `freeFlag` 区分完整播放与试看
+- 通过原应用的会员初始化接口读取当前设备的真实服务端订购状态
 
-原包的第三方会员登录、微信/支付宝支付和厂商账户 SDK 没有移植。这些能力依赖原厂密钥与外部账户系统；TV 版会明确提示，不伪造登录或支付结果。
+免费内容、登录后免费内容以及服务端确认已订购的会员内容均完整播放。未订购的会员内容保持原应用的 3 分钟试看规则。原包的第三方会员登录、微信/支付宝支付和厂商账户 SDK 没有移植；这些能力依赖原厂密钥与外部账户系统，TV 版不会伪造登录或支付结果。
 
 ## 构建
 
@@ -28,7 +29,7 @@ $env:JAVA_HOME = 'D:\Android\Android Studio\jbr'
 生成的 Gradle 原始包位于 `app/build/outputs/apk/release/app-release.apk`。正式交付包会复制到：
 
 ```text
-release/liyuanhang-release-1.0.0.apk
+release/liyuanhang-release-1.0.1.apk
 ```
 
 当前工作区的正式签名材料位于被 Git 忽略的 `.signing` 目录。后续版本必须备份并继续使用同一个 JKS，否则电视无法覆盖安装升级包。干净克隆在没有该目录时会回退到调试签名，仅用于开发测试。
@@ -36,7 +37,7 @@ release/liyuanhang-release-1.0.0.apk
 ## 安装
 
 ```powershell
-adb install -r .\release\liyuanhang-release-1.0.0.apk
+adb install -r .\release\liyuanhang-release-1.0.1.apk
 ```
 
 应用同时声明普通 Launcher 和 Leanback Launcher，可安装到 Android 6.0（API 23）及以上电视/机顶盒。触摸屏不是必需硬件。

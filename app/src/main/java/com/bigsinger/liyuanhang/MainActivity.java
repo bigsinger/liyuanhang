@@ -33,6 +33,7 @@ public final class MainActivity extends BaseTvActivity {
     private LinearLayout page;
     private ScrollView scroll;
     private TextView loading;
+    private TextView vipButton;
     private final List<TextView> tabs = new ArrayList<>();
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -40,6 +41,10 @@ public final class MainActivity extends BaseTvActivity {
         repository = Repository.get(this);
         buildShell();
         showFeatured();
+        repository.refreshAuthorization(new ApiCallback<Boolean>() {
+            @Override public void onSuccess(Boolean value) { updateVipButton(); }
+            @Override public void onError(String message) { updateVipButton(); }
+        });
     }
 
     private void buildShell() {
@@ -73,14 +78,16 @@ public final class MainActivity extends BaseTvActivity {
         LinearLayout.LayoutParams userParams = new LinearLayout.LayoutParams(Ui.dp(this, 460), Ui.dp(this, 54));
         userParams.setMargins(Ui.dp(this, 16), 0, 0, 0);
         header.addView(user, userParams);
-        TextView vip = Ui.button(this, "Ⅴ  限时低价开通会员", 18);
-        vip.setTextColor(getColor(R.color.gold));
-        vip.setOnClickListener(v -> message("会员支付属于原厂账户服务，本 TV 版未接入"));
+        vipButton = Ui.button(this, repository.isMemberAuthorized()
+                ? "Ⅴ 会员已授权" : "Ⅴ 限时低价开通会员", 18);
+        vipButton.setTextColor(getColor(R.color.gold));
+        vipButton.setOnClickListener(v -> message(repository.authorizationLabel()
+                + "；支付仍由原厂账户服务提供"));
         LinearLayout.LayoutParams vipParams = new LinearLayout.LayoutParams(Ui.dp(this, 300), Ui.dp(this, 54));
         vipParams.setMargins(Ui.dp(this, 16), 0, 0, 0);
-        header.addView(vip, vipParams);
+        header.addView(vipButton, vipParams);
         TextView settings = Ui.button(this, "⚙ 设置", 18);
-        settings.setOnClickListener(v -> message("当前版本 1.0.0 · 遥控器模式"));
+        settings.setOnClickListener(v -> message("当前版本 " + BuildConfig.VERSION_NAME + " · 遥控器模式"));
         LinearLayout.LayoutParams settingParams = new LinearLayout.LayoutParams(Ui.dp(this, 140), Ui.dp(this, 54));
         settingParams.setMargins(Ui.dp(this, 16), 0, 0, 0);
         header.addView(settings, settingParams);
@@ -91,7 +98,7 @@ public final class MainActivity extends BaseTvActivity {
         logo.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         header.addView(logo, new LinearLayout.LayoutParams(Ui.dp(this, 150), Ui.dp(this, 58)));
         page.addView(header, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 64)));
-        navigationRows.add(Arrays.asList(edit, user, vip, settings));
+        navigationRows.add(Arrays.asList(edit, user, vipButton, settings));
 
         String[] labels = {"⌕ 搜索", "我的", "精选", "精心策划", "4K剧院", "豫剧", "枣梆", "黄梅戏", "越剧", "京剧"};
         String[] codes = {"search", "mine", "featured", "featured", "featured", "yuju", "zaobang", "hmx", "yueju", "jingju"};
@@ -336,5 +343,11 @@ public final class MainActivity extends BaseTvActivity {
     private String shortUserId() {
         String id = repository.userId();
         return id.length() > 24 ? id.substring(0, 24) + "…" : id;
+    }
+
+    private void updateVipButton() {
+        if (vipButton != null) {
+            vipButton.setText(repository.isMemberAuthorized() ? "Ⅴ 会员已授权" : "Ⅴ 限时低价开通会员");
+        }
     }
 }
