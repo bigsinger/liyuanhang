@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+def releasePropertiesFile = rootProject.file('.signing/signing.properties')
+def releaseProperties = new Properties()
+if (releasePropertiesFile.exists()) {
+    releaseProperties.load(new FileInputStream(releasePropertiesFile))
+}
+
+android {
+    namespace 'com.bigsinger.liyuanhang'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.bigsinger.liyuanhang'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        production {
+            if (releasePropertiesFile.exists()) {
+                storeFile rootProject.file(releaseProperties['storeFile'])
+                storePassword releaseProperties['storePassword']
+                keyAlias releaseProperties['keyAlias']
+                keyPassword releaseProperties['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // A local production key is used when present; clean clones fall back to
+            // the debug key so contributors can still build an installable APK.
+            signingConfig releasePropertiesFile.exists() ? signingConfigs.production : signingConfigs.debug
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
+    implementation 'androidx.media3:media3-ui:1.4.1'
+    testImplementation 'junit:junit:4.13.2'
+}
