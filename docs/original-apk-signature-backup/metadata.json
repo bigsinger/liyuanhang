@@ -1,0 +1,41 @@
+{
+  "status": "backup_only_not_used_by_current_app",
+  "extractedOn": "2026-07-18",
+  "certificate": {
+    "format": "X.509 DER",
+    "subject": "C=CN",
+    "issuer": "C=CN",
+    "serialHex": "65773ACB",
+    "notBeforeUtc": "2024-04-19T06:48:53Z",
+    "notAfterUtc": "2049-04-13T06:48:53Z",
+    "hasPrivateKey": false,
+    "sha256": "8A5238F28D851EB8592F262231AA6B72A51C38F1C4FB549AF138981A0D3C5B52",
+    "sha1": "FE106E128F49C5EA720EF5D1EBE46D8366FE29A8",
+    "md5": "6E47A92DA8C0B2D1ECAA66C50438E0F8"
+  },
+  "sources": [
+    {
+      "logicalName": "original_outer_apk",
+      "originalPath": "E:\\APPs\\xiqu\\com.liyuanxing.xiqu.apk",
+      "apkSha256": "0E9DF28CDEBEF5B9944D11FB3B177CFD785A12988591F8392F0B21C6781FDD30",
+      "signingSchemes": ["v1", "v2", "v3"],
+      "v1BlockFile": "outer-apk-v1-CERT.RSA",
+      "v1BlockSha256": "0CFEE844136A0BB36230116FAB667C713F6A1B6FE33A49A7FD9F34800490E7B0"
+    },
+    {
+      "logicalName": "original_business_origin_apk",
+      "originalPath": "E:\\APPs\\xiqu\\com.liyuanxing.xiqu_origin.apk",
+      "apkSha256": "79D71AF65091E65EFB1C516CFE3387E43B5B0EAE290B9679C3A74D8C9079C7C2",
+      "signingSchemes": ["v1", "v2", "v3"],
+      "v1BlockFile": "origin-apk-v1-CERT.RSA",
+      "v1BlockSha256": "755CBBD501FE2A848734CE70604E7E59466118DAF922C1B510D97E1267F24CF1"
+    }
+  ],
+  "files": {
+    "original-apk-signer-x509.der": "8A5238F28D851EB8592F262231AA6B72A51C38F1C4FB549AF138981A0D3C5B52",
+    "original-apk-signer-x509.pem": "9F86D2118D6B2458574102A2E7706D62B57D4BE1608BC8C6CA9D66302D1C2A44",
+    "original-apk-signer-x509.base64": "D6883E3C2622D64D04A6D745C36FADDBDDC6206B2211EBA0917CF46639849184",
+    "outer-apk-v1-CERT.RSA": "0CFEE844136A0BB36230116FAB667C713F6A1B6FE33A49A7FD9F34800490E7B0",
+    "origin-apk-v1-CERT.RSA": "755CBBD501FE2A848734CE70604E7E59466118DAF922C1B510D97E1267F24CF1"
+  }
+}

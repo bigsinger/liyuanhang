@@ -648,6 +648,7 @@ $env:JAVA_HOME='D:\Android\Android Studio\jbr'
 - [数据契约](API_CONTRACT.md)
 - [Android 4.2 兼容说明](ANDROID_4_2_COMPATIBILITY.md)
 - [遥控器验证报告](REMOTE_TEST_REPORT.md)
+- [原 APK 公开签名证书备份](original-apk-signature-backup/README.md)
 - `tools/remote-smoke-test.ps1`
 - `release/liyuanhang-release-1.0.3.apk`
 
