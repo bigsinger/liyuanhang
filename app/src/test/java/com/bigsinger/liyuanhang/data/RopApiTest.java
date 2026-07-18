@@ -29,11 +29,13 @@ public final class RopApiTest {
         Album loginFree = album(1, 1);
         Episode freeEpisode = new Episode("a", "e", "n", "", "", 60, 1, 1);
 
-        assertFalse(PlaybackAccess.hasFullAccess(paid, null, false));
-        assertTrue(PlaybackAccess.hasFullAccess(directFree, null, false));
-        assertTrue(PlaybackAccess.hasFullAccess(loginFree, null, false));
-        assertTrue(PlaybackAccess.hasFullAccess(paid, freeEpisode, false));
-        assertTrue(PlaybackAccess.hasFullAccess(paid, null, true));
+        assertFalse(PlaybackAccess.hasFullAccess(paid, null, false, false));
+        assertTrue(PlaybackAccess.hasFullAccess(directFree, null, false, false));
+        assertTrue(PlaybackAccess.hasFullAccess(loginFree, null, false, false));
+        assertTrue(PlaybackAccess.hasFullAccess(paid, freeEpisode, false, false));
+        assertTrue(PlaybackAccess.hasFullAccess(paid, null, true, false));
+        assertTrue(PlaybackAccess.hasFullAccess(paid, null, false, true));
+        assertTrue(PlaybackAccess.ownerFullAccessEnabled());
     }
 
     private Album album(int needBuy, int freeFlag) {

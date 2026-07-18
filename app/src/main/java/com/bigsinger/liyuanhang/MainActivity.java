@@ -78,11 +78,10 @@ public final class MainActivity extends BaseTvActivity {
         LinearLayout.LayoutParams userParams = new LinearLayout.LayoutParams(Ui.dp(this, 460), Ui.dp(this, 54));
         userParams.setMargins(Ui.dp(this, 16), 0, 0, 0);
         header.addView(user, userParams);
-        vipButton = Ui.button(this, repository.isMemberAuthorized()
-                ? "Ⅴ 会员已授权" : "Ⅴ 限时低价开通会员", 18);
+        vipButton = Ui.button(this, repository.hasFullPlaybackAccess()
+                ? "Ⅴ 完整播放已启用" : "Ⅴ 限时低价开通会员", 18);
         vipButton.setTextColor(getColor(R.color.gold));
-        vipButton.setOnClickListener(v -> message(repository.authorizationLabel()
-                + "；支付仍由原厂账户服务提供"));
+        vipButton.setOnClickListener(v -> message(repository.authorizationLabel()));
         LinearLayout.LayoutParams vipParams = new LinearLayout.LayoutParams(Ui.dp(this, 300), Ui.dp(this, 54));
         vipParams.setMargins(Ui.dp(this, 16), 0, 0, 0);
         header.addView(vipButton, vipParams);
@@ -295,7 +294,7 @@ public final class MainActivity extends BaseTvActivity {
         favorite.setOnClickListener(v -> message("请在专辑详情页按“收藏”管理喜欢的剧目"));
         TextView account = Ui.button(this, "♙ 匿名用户\n" + shortUserId(), 25);
         account.setSingleLine(false);
-        account.setOnClickListener(v -> message("无需登录即可浏览和播放免费内容"));
+        account.setOnClickListener(v -> message(repository.authorizationLabel()));
         for (TextView item : Arrays.asList(history, favorite, account)) {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(this, 250), 1);
             p.setMargins(Ui.dp(this, 14), Ui.dp(this, 20), Ui.dp(this, 14), Ui.dp(this, 20));
@@ -347,7 +346,8 @@ public final class MainActivity extends BaseTvActivity {
 
     private void updateVipButton() {
         if (vipButton != null) {
-            vipButton.setText(repository.isMemberAuthorized() ? "Ⅴ 会员已授权" : "Ⅴ 限时低价开通会员");
+            vipButton.setText(repository.hasFullPlaybackAccess()
+                    ? "Ⅴ 完整播放已启用" : "Ⅴ 限时低价开通会员");
         }
     }
 }

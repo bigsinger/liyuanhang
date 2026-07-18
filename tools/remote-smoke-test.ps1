@@ -9,7 +9,8 @@ New-Item -ItemType Directory -Path $EvidenceDir -Force | Out-Null
 
 & $Adb install -r $Apk
 & $Adb shell am force-stop com.bigsinger.liyuanhang
-& $Adb shell monkey -p com.bigsinger.liyuanhang -c android.intent.category.LAUNCHER 1 | Out-Null
+& $Adb shell am start -S -W -n com.bigsinger.liyuanhang/.MainActivity `
+    -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER | Out-Null
 Start-Sleep -Seconds 6
 
 function Key([int]$Code, [int]$DelayMs = 250) {

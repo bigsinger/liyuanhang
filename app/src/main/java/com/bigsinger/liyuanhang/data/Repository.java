@@ -9,6 +9,7 @@ import com.bigsinger.liyuanhang.BuildConfig;
 import com.bigsinger.liyuanhang.model.Album;
 import com.bigsinger.liyuanhang.model.AlbumDetail;
 import com.bigsinger.liyuanhang.model.Episode;
+import com.bigsinger.liyuanhang.model.PlaybackAccess;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -93,7 +94,12 @@ public final class Repository {
         return memberAuthorized;
     }
 
+    public boolean hasFullPlaybackAccess() {
+        return PlaybackAccess.ownerFullAccessEnabled() || memberAuthorized;
+    }
+
     public String authorizationLabel() {
+        if (PlaybackAccess.ownerFullAccessEnabled()) return "服务所有者模式：全部内容完整播放";
         return memberAuthorized ? "服务端会员已授权" : "当前设备未订购会员";
     }
 
