@@ -15,6 +15,8 @@ import java.security.GeneralSecurityException;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 
+import com.bigsinger.liyuanhang.data.SSLSocketFactoryCompat;
+
 public abstract class BaseTvActivity extends Activity {
     protected final DpadNavigator navigator = new DpadNavigator();
     private static boolean legacyTlsConfigured;
@@ -54,9 +56,10 @@ public abstract class BaseTvActivity extends Activity {
         if (legacyTlsConfigured || Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN
                 || Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) return;
         try {
-            SSLContext context = SSLContext.getInstance("TLSv1.2");
+            SSLContext context = SSLContext.getInstance("TLS");
             context.init(null, null, null);
-            HttpsURLConnection.setDefaultSSLSocketFactory(context.getSocketFactory());
+            HttpsURLConnection.setDefaultSSLSocketFactory(
+                    new SSLSocketFactoryCompat(context.getSocketFactory()));
             legacyTlsConfigured = true;
         } catch (GeneralSecurityException ignored) {
             // Keep the platform default if a vendor ROM has no TLS 1.2 provider.

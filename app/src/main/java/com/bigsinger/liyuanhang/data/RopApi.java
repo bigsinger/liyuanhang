@@ -16,6 +16,8 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.Charset;
+
+import javax.net.ssl.HttpsURLConnection;
 import java.security.MessageDigest;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -65,7 +67,12 @@ public final class RopApi {
     }
 
     private JSONObject execute(String root, String endpoint, JSONObject request) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection) new URL(root + endpoint).openConnection();
+        URL url = new URL(root + endpoint);
+        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+        if (connection instanceof HttpsURLConnection) {
+            ((HttpsURLConnection) connection).setSSLSocketFactory(
+                    new SSLSocketFactoryCompat(HttpsURLConnection.getDefaultSSLSocketFactory()));
+        }
         connection.setRequestMethod("POST");
         connection.setConnectTimeout(10000);
         connection.setReadTimeout(20000);
